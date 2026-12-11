@@ -23,8 +23,8 @@ interface PlanetaryStageProps {
 
 /**
  * One-shot living gesture transition:
- * Arrives smoothly in Frame A, then gracefully plays the Frame A -> Frame B micro-gesture ONCE
- * (like a warm Live Photo wink / laugh / heart pop) and settles naturally without repetitive flickering!
+ * Arrives smoothly in Frame A, waits until Frame B is 100% GPU-decoded, then smoothly
+ * composites Frame B over solid Frame A (zero 0.75 opacity dip, zero decode stall, zero flicker).
  */
 export const OneShotLivingPortrait: React.FC<{
   chapter: MergedChapter;
@@ -34,16 +34,35 @@ export const OneShotLivingPortrait: React.FC<{
 
   useEffect(() => {
     setPlayedGesture(false);
+    let cancelled = false;
     const customInterval =
       typeof window !== 'undefined'
         ? Number(new URLSearchParams(window.location.search).get('interval'))
         : NaN;
     // Fire cleanly AFTER the 820ms couple entrance finishes so the living micro-gesture is unmistakable!
     const delayMs = Number.isFinite(customInterval) && customInterval < 2800 ? 780 : 1120;
+
+    // Ensure Frame B bitmap is already decoded before we start the opacity composite
+    let decodePromise: Promise<void> = Promise.resolve();
+    if (chapter.frameB && typeof Image !== 'undefined') {
+      const preload = new Image();
+      preload.src = chapter.frameB;
+      decodePromise =
+        typeof preload.decode === 'function'
+          ? preload.decode().catch(() => {})
+          : Promise.resolve();
+    }
+
     const timer = window.setTimeout(() => {
-      setPlayedGesture(true);
+      decodePromise.finally(() => {
+        if (!cancelled) setPlayedGesture(true);
+      });
     }, delayMs);
-    return () => window.clearTimeout(timer);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
   }, [chapter.id, chapter.frameB]);
 
   return (
@@ -57,11 +76,13 @@ export const OneShotLivingPortrait: React.FC<{
         justifyContent: 'center',
       }}
     >
-      {/* Frame A (base) */}
+      {/* Frame A (base): stays solid 1.0 while Frame B fades in (0..120ms), then clears cleanly */}
       <img
         src={chapter.frameA}
         alt={`${chapter.city} 手绘立绘`}
         draggable={false}
+        loading="eager"
+        decoding="sync"
         style={{
           maxHeight: `${maxHeight}px`,
           maxWidth: `${Math.round(maxHeight * 1.12)}px`,
@@ -71,15 +92,18 @@ export const OneShotLivingPortrait: React.FC<{
           display: 'block',
           userSelect: 'none',
           opacity: playedGesture && chapter.frameB ? 0 : 1,
-          transition: 'opacity 220ms ease-out',
+          transition: playedGesture && chapter.frameB ? 'opacity 50ms linear 120ms' : 'none',
+          willChange: 'opacity',
         }}
       />
-      {/* Frame B (plays ONCE smoothly over the pixel-locked baseline!) */}
+      {/* Frame B (plays ONCE smoothly over the pixel-locked baseline with zero opacity dip!) */}
       {chapter.frameB && (
         <img
           src={chapter.frameB}
           alt={`${chapter.city} 手绘微动作`}
           draggable={false}
+          loading="eager"
+          decoding="sync"
           style={{
             position: 'absolute',
             bottom: 0,
@@ -94,7 +118,8 @@ export const OneShotLivingPortrait: React.FC<{
             userSelect: 'none',
             pointerEvents: 'none',
             opacity: playedGesture ? 1 : 0,
-            transition: 'opacity 220ms ease-out',
+            transition: playedGesture ? 'opacity 120ms ease-out' : 'none',
+            willChange: 'opacity',
           }}
         />
       )}
@@ -158,18 +183,15 @@ export const PlanetaryStage: React.FC<PlanetaryStageProps> = ({
         justifyContent: 'flex-end',
       }}
     >
-      {/* Subtle EXIF-driven seasonal sky tint (pure opacity fade, GPU-only) */}
-      <motion.div
-        key={`sky-${chapter.id}`}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.9, ease: 'easeOut' }}
+      {/* Subtle EXIF-driven seasonal sky tint (continuous crossfade — never unmount-flashes!) */}
+      <div
         style={{
           position: 'absolute',
           inset: 0,
           background: `radial-gradient(ellipse 92% 58% at 50% 24%, ${chapter.atmosphere.skyTint} 0%, rgba(255,255,255,0) 74%)`,
           pointerEvents: 'none',
           zIndex: 0,
+          transition: 'background 550ms ease-out',
         }}
       />
 
@@ -179,12 +201,8 @@ export const PlanetaryStage: React.FC<PlanetaryStageProps> = ({
       {/* Independent Hand-Drawn Landmark Backdrop Floating Layer */}
       <LandmarkBackdrop theme={chapter.landmarkTheme} chapterId={chapter.id} />
 
-      {/* Soft seasonal underfoot glow (no dynamic blur animation — static radial gradient!) */}
-      <motion.div
-        key={`mist-${chapter.id}`}
-        initial={{ scale: 0.5, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+      {/* Soft seasonal underfoot glow (continuous radial glow — never unmount-flashes!) */}
+      <div
         style={{
           position: 'absolute',
           bottom: '220px',
@@ -194,6 +212,7 @@ export const PlanetaryStage: React.FC<PlanetaryStageProps> = ({
           background: `radial-gradient(ellipse at center, ${chapter.atmosphere.glowPrimary} 0%, ${chapter.atmosphere.glowSecondary} 42%, rgba(255,255,255,0) 74%)`,
           pointerEvents: 'none',
           zIndex: 5,
+          transition: 'background 550ms ease-out',
         }}
       />
 

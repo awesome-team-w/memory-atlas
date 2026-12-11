@@ -24,6 +24,8 @@ import {
   PromoStageWrapper,
 } from './components/PromoStageOverlay';
 
+const PRELOADED_IMAGE_CACHE = new Map<string, HTMLImageElement>();
+
 const URL_PARAMS =
   typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
 const IS_RECORD_MODE = URL_PARAMS?.get('record') === '1';
@@ -122,13 +124,15 @@ export function App() {
   const prevChapter =
     prevIndex !== null && prevIndex < chapters.length ? chapters[prevIndex] : null;
 
-  // Pre-decode ALL chapter Frame A & Frame B illustrations upfront so transitions have 0ms decode jank!
+  // Pre-decode and retain ALL chapter Frame A & Frame B bitmaps so transitions have 0ms decode jank!
   useEffect(() => {
     chapters.forEach((ch) => {
       [ch.frameA, ch.frameB].forEach((src) => {
-        if (!src) return;
+        if (!src || PRELOADED_IMAGE_CACHE.has(src)) return;
         const img = new Image();
+        img.decoding = 'async';
         img.src = src;
+        PRELOADED_IMAGE_CACHE.set(src, img);
         if (typeof img.decode === 'function') {
           img.decode().catch(() => {});
         }
