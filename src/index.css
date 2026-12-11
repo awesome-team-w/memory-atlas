@@ -1,0 +1,493 @@
+:root {
+  --bg-gold: #f2cf43;
+  --bg-grid: #e1bd32;
+  --ink: #111111;
+  --cobalt: #0d5ed8;
+  --vermilion: #df2c1c;
+  --mustard: #f6c324;
+  --peach: #f5e2d3;
+  --charcoal: #3d4043;
+  --paper: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Fredoka', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Outer warm golden-yellow graph paper showcase canvas */
+.graph-paper-stage {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  background-color: var(--bg-gold);
+  background-image:
+    linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
+  background-size: 26px 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* Editorial desktop side badges */
+.desktop-side-note {
+  position: fixed;
+  z-index: 5;
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (max-width: 1060px) {
+  .desktop-side-note {
+    display: none;
+  }
+}
+
+/* Centered rounded iPhone shell with Dynamic Island */
+.iphone-frame {
+  position: relative;
+  width: min(393px, calc(94vh * 0.4612));
+  height: min(852px, 94vh);
+  border-radius: 52px;
+  background: #141416;
+  padding: 11px;
+  box-shadow:
+    0 24px 60px rgba(72, 54, 4, 0.28),
+    0 4px 12px rgba(72, 54, 4, 0.16),
+    inset 0 0 0 2px #36383c;
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+}
+
+/* Side hardware buttons on desktop frame */
+.iphone-frame::before {
+  content: '';
+  position: absolute;
+  left: -3px;
+  top: 138px;
+  width: 3px;
+  height: 46px;
+  border-radius: 2px 0 0 2px;
+  background: #2b2d30;
+  box-shadow: 0 58px 0 #2b2d30, 0 -46px 0 0 #2b2d30;
+}
+
+.iphone-frame::after {
+  content: '';
+  position: absolute;
+  right: -3px;
+  top: 175px;
+  width: 3px;
+  height: 74px;
+  border-radius: 0 2px 2px 0;
+  background: #2b2d30;
+}
+
+.iphone-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 42px;
+  background: var(--paper);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+}
+
+/* Mobile full-screen automatic mode */
+@media (max-width: 520px) {
+  .graph-paper-stage {
+    background: var(--paper);
+  }
+  .iphone-frame {
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+    padding: 0;
+    background: var(--paper);
+    box-shadow: none;
+  }
+  .iphone-frame::before,
+  .iphone-frame::after {
+    display: none;
+  }
+  .iphone-screen {
+    border-radius: 0;
+  }
+  .iphone-dynamic-island {
+    display: none !important;
+  }
+}
+
+/* Glossy pure-black primary button with crisp top specular highlight */
+.btn-glossy-black {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(180deg, #2d2f34 0%, #111111 32%, #080809 100%);
+  color: #ffffff;
+  border: 2px solid #111111;
+  border-radius: 999px;
+  font-weight: 700;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.55),
+    0 5px 0 rgba(17, 17, 17, 0.14);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.btn-glossy-black::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 10px;
+  right: 10px;
+  height: 36%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+.btn-glossy-black:active {
+  transform: translateY(2px) scale(0.985);
+}
+
+/* Glossy Red & Blue dual pill buttons (Finale vote) */
+.btn-glossy-red {
+  position: relative;
+  background: linear-gradient(180deg, #f24a3a 0%, #df2c1c 42%, #be1e10 100%);
+  color: #ffffff;
+  border: 2px solid #111111;
+  border-radius: 999px;
+  font-weight: 700;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow:
+    inset 0 2.5px 0 rgba(255, 255, 255, 0.48),
+    inset 0 -2px 0 rgba(105, 10, 4, 0.35),
+    0 4px 0 #111111;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.btn-glossy-red::before,
+.btn-glossy-blue::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 12px;
+  right: 12px;
+  height: 38%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+.btn-glossy-blue {
+  position: relative;
+  background: linear-gradient(180deg, #2d7ff2 0%, #0d5ed8 42%, #0848aa 100%);
+  color: #ffffff;
+  border: 2px solid #111111;
+  border-radius: 999px;
+  font-weight: 700;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow:
+    inset 0 2.5px 0 rgba(255, 255, 255, 0.48),
+    inset 0 -2px 0 rgba(5, 34, 86, 0.35),
+    0 4px 0 #111111;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.btn-glossy-red:active,
+.btn-glossy-blue:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.4),
+    0 2px 0 #111111;
+}
+
+/* Floating white option capsule */
+.pill-white {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: #ffffff;
+  color: #111111;
+  border: 2px solid #111111;
+  border-radius: 999px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #111111;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+
+.pill-white:hover {
+  background: #fffbeb;
+}
+
+.pill-white:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #111111;
+}
+
+/* Die-cut white-bordered sticker aesthetic */
+.sticker-diecut {
+  filter: drop-shadow(0 3px 0 rgba(17, 17, 17, 0.16));
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Frosted glass bottom card */
+.frosted-card {
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 2px solid #111111;
+  border-radius: 26px;
+  box-shadow:
+    0 8px 24px rgba(17, 17, 17, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.mono-num {
+  font-family: 'Space Mono', 'Fredoka', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom subtle scrollbars inside modals */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Pure GPU-composited drifting cloud & breathing animations (60/120fps, zero JS overhead) */
+@keyframes cloudDriftSlow {
+  0% {
+    transform: translate3d(-115px, 0, 0);
+  }
+  100% {
+    transform: translate3d(420px, 0, 0);
+  }
+}
+
+@keyframes cloudDriftMid {
+  0% {
+    transform: translate3d(420px, 0, 0);
+  }
+  100% {
+    transform: translate3d(-120px, 0, 0);
+  }
+}
+
+@keyframes coupleBreath {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0) rotate(0.45deg);
+  }
+}
+
+.gpu-cloud-slow {
+  will-change: transform;
+  animation: cloudDriftSlow 34s linear infinite;
+}
+
+.gpu-cloud-mid {
+  will-change: transform;
+  animation: cloudDriftMid 28s linear infinite;
+}
+
+.gpu-couple-breath {
+  will-change: transform;
+  animation: coupleBreath 3.8s ease-in-out infinite;
+}
+
+/* Photo-matched hand-drawn sky weather GPU keyframes (pure transform/opacity, 60/120fps) */
+@keyframes sunSpinSlow {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes starTwinkle {
+  0%,
+  100% {
+    transform: scale(0.84) rotate(0deg);
+    opacity: 0.48;
+  }
+  50% {
+    transform: scale(1.14) rotate(8deg);
+    opacity: 1;
+  }
+}
+
+@keyframes rainDropFall {
+  0% {
+    transform: translate3d(14px, -18px, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  82% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(-18px, 162px, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes snowFlutter {
+  0% {
+    transform: translate3d(0px, -14px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.95;
+  }
+  50% {
+    transform: translate3d(14px, 76px, 0) rotate(90deg);
+    opacity: 0.9;
+  }
+  85% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate3d(-10px, 164px, 0) rotate(180deg);
+    opacity: 0;
+  }
+}
+
+@keyframes petalDrift {
+  0% {
+    transform: translate3d(-14px, -14px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.95;
+  }
+  55% {
+    transform: translate3d(26px, 78px, 0) rotate(72deg);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(52px, 166px, 0) rotate(150deg);
+    opacity: 0;
+  }
+}
+
+@keyframes planeGlide {
+  0% {
+    transform: translate3d(-80px, 26px, 0) rotate(-6deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(420px, -14px, 0) rotate(-6deg);
+    opacity: 0;
+  }
+}
+
+@keyframes festiveFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 4px, 0) scale(0.94);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translate3d(0, -8px, 0) scale(1.08);
+    opacity: 1;
+  }
+}
+
+.gpu-sun-spin {
+  will-change: transform;
+  animation: sunSpinSlow 32s linear infinite;
+}
+
+.gpu-star-twinkle {
+  will-change: transform, opacity;
+  animation: starTwinkle 2.8s ease-in-out infinite;
+}
+
+.gpu-rain-drop {
+  will-change: transform, opacity;
+  animation: rainDropFall 1.35s linear infinite;
+}
+
+.gpu-snow-flake {
+  will-change: transform, opacity;
+  animation: snowFlutter 4.6s ease-in-out infinite;
+}
+
+.gpu-petal-drift {
+  will-change: transform, opacity;
+  animation: petalDrift 5.4s ease-in-out infinite;
+}
+
+.gpu-plane-glide {
+  will-change: transform, opacity;
+  animation: planeGlide 15s linear infinite;
+}
+
+.gpu-festive-float {
+  will-change: transform, opacity;
+  animation: festiveFloat 3.4s ease-in-out infinite;
+}
+
+/* Minimal circular icon button with crisp 2px picture-book ink outline */
+.icon-circle-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 2px solid #111111;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #111111;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  padding: 0;
+}
+
+.icon-circle-btn:active {
+  transform: translateY(2px) scale(0.95);
+  box-shadow: 0 1px 0 #111111;
+}

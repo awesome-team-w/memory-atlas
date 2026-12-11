@@ -1,0 +1,11 @@
+# Dependencies & build output
+node_modules/
+dist/
+tsconfig.tsbuildinfo
+.DS_Store
+
+# Privacy: keep original photos & early raw assets local-only (never pushed to public GitHub Pages)
+public/photos/
+public/cutouts/
+public/cutouts_v2/character_sheet_ref.jpg
+scripts/
