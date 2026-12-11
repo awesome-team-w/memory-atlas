@@ -23,6 +23,7 @@ import { LandmarkBackdrop } from './LandmarkBackdrop';
 import { OneShotLivingPortrait } from './PlanetaryStage';
 import { RollingText } from './RollingDate';
 import { TimeDial } from './TimeDial';
+import { MateButton } from './MateDrawer';
 import { Lang, UI_TEXT, localizeChapter, localizeCity } from '../i18n';
 
 interface DesktopStudioLayoutProps {
@@ -49,6 +50,7 @@ interface DesktopStudioLayoutProps {
   onOpenPolaroid: () => void;
   onOpenPassport: () => void;
   onOpenWishWall: () => void;
+  onOpenMate: () => void;
   onCopySkill: () => void;
   onOpenSkillModal: () => void;
   onSwitchToMobilePreview: () => void;
@@ -86,6 +88,7 @@ export const DesktopStudioLayout: React.FC<DesktopStudioLayoutProps> = ({
   onOpenPolaroid,
   onOpenPassport,
   onOpenWishWall,
+  onOpenMate,
   onCopySkill,
   onOpenSkillModal,
   onSwitchToMobilePreview,
@@ -222,6 +225,8 @@ export const DesktopStudioLayout: React.FC<DesktopStudioLayoutProps> = ({
             <Sparkles size={14} strokeWidth={2.4} color="#DF2C1C" />
             {t.wishBtn}
           </button>
+
+          <MateButton lang={lang} size={34} onOpen={onOpenMate} />
 
           {/* Split pill: One-click Copy Skill + Preview modal */}
           <div
