@@ -46,6 +46,8 @@ export interface PhotoRecord {
   specialAtmosphere?: 'rainbow' | 'sunset' | 'night';
   weather?: WeatherMood;
   isUserAdded?: boolean;
+  /** English wording a Mate-drawn chapter carries for itself. */
+  chapterEn?: { city?: string; country?: string; landmark?: string; speechTitle?: string; diaryNote?: string };
 }
 
 export interface MergedChapter {

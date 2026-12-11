@@ -33,6 +33,29 @@
         { "key": "lon", "type": "number" },
         { "key": "estimated", "type": "boolean" }
       ]
+    },
+    {
+      "key": "chapters",
+      "name": { "zh": "新章节", "en": "New chapters" },
+      "read": "public",
+      "write": "owner",
+      "fields": [
+        { "key": "photo_ids", "type": "strings", "required": true },
+        { "key": "hero_photo_id", "type": "string", "required": true },
+        { "key": "trip_group", "type": "string" },
+        { "key": "country", "type": "string", "required": true },
+        { "key": "city", "type": "string", "required": true },
+        { "key": "city_code", "type": "string" },
+        { "key": "landmark", "type": "string" },
+        { "key": "lat", "type": "number" },
+        { "key": "lon", "type": "number" },
+        { "key": "title", "type": "string", "required": true },
+        { "key": "note", "type": "text" },
+        { "key": "captions", "type": "json" },
+        { "key": "frame_a", "type": "string" },
+        { "key": "frame_b", "type": "string" },
+        { "key": "en", "type": "json" }
+      ]
     }
   ]
 }
