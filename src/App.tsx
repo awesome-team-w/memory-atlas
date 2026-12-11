@@ -734,8 +734,11 @@ export function App() {
 
       {/* Shared Modals across both PC & Mobile layouts */}
       <PolaroidModal
-        chapter={polaroidOpen ? currentChapter : null}
+        chapters={chapters}
+        activeIndex={safeIndex}
+        open={polaroidOpen}
         lang={lang}
+        onChangeIndex={(idx) => goToChapter(idx, true)}
         onClose={() => setPolaroidOpen(false)}
       />
 

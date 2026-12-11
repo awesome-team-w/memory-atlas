@@ -276,7 +276,10 @@ export const UI_TEXT = {
     exifDate: '拍摄时间',
     exifCoord: '地理坐标',
     exifDevice: '拍摄设备',
-    exifEstimated: '估算坐标',
+    exifEstimated: '行程推定',
+    exifOrigin: '旅程起点',
+    albumSwipeHint: '左右滑动或点箭头翻看影集',
+    albumKeyHint: '支持键盘 ← / → 切换回忆',
     // Passport modal
     passportTitle: '环球记忆护照',
     passportSub: 'COUPLE TRAVEL PASSPORT',
@@ -348,6 +351,9 @@ export const UI_TEXT = {
     exifCoord: 'Coordinates',
     exifDevice: 'Camera',
     exifEstimated: 'Approx. GPS',
+    exifOrigin: 'Journey Start',
+    albumSwipeHint: 'Swipe or tap arrows to browse',
+    albumKeyHint: 'Use ← / → keys to browse',
     // Passport modal
     passportTitle: 'Memory Passport',
     passportSub: 'COUPLE TRAVEL PASSPORT',

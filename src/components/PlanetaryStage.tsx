@@ -23,8 +23,9 @@ interface PlanetaryStageProps {
 
 /**
  * One-shot living gesture transition:
- * Arrives smoothly in Frame A, waits until Frame B is 100% GPU-decoded, then smoothly
- * composites Frame B over solid Frame A (zero 0.75 opacity dip, zero decode stall, zero flicker).
+ * Arrives smoothly in Frame A, ensures Frame B is 100% GPU-decoded, then performs an atomic
+ * single-VSync 2D cel swap (transition: 'none') so Frame A and Frame B NEVER overlap or ghost
+ * even on energetic hand/arm gestures (Shanghai V-sign, Yosemite arms, Kona hat, Skydive fists).
  */
 export const OneShotLivingPortrait: React.FC<{
   chapter: MergedChapter;
@@ -42,7 +43,7 @@ export const OneShotLivingPortrait: React.FC<{
     // Fire cleanly AFTER the 820ms couple entrance finishes so the living micro-gesture is unmistakable!
     const delayMs = Number.isFinite(customInterval) && customInterval < 2800 ? 780 : 1120;
 
-    // Ensure Frame B bitmap is already decoded before we start the opacity composite
+    // Ensure Frame B bitmap is already decoded before swapping cels
     let decodePromise: Promise<void> = Promise.resolve();
     if (chapter.frameB && typeof Image !== 'undefined') {
       const preload = new Image();
@@ -65,6 +66,8 @@ export const OneShotLivingPortrait: React.FC<{
     };
   }, [chapter.id, chapter.frameB]);
 
+  const showFrameB = Boolean(playedGesture && chapter.frameB);
+
   return (
     <div
       className="gpu-couple-breath"
@@ -76,39 +79,23 @@ export const OneShotLivingPortrait: React.FC<{
         justifyContent: 'center',
       }}
     >
-      {/* Frame A (base): stays solid 1.0 while Frame B fades in (0..120ms), then clears cleanly */}
-      <img
-        src={chapter.frameA}
-        alt={`${chapter.city} 手绘立绘`}
-        draggable={false}
-        loading="eager"
-        decoding="sync"
+      {/* Tight exact-fit wrapper so Frame B matches Frame A's exact pixel box (0.00px subpixel drift) */}
+      <div
         style={{
-          maxHeight: `${maxHeight}px`,
-          maxWidth: `${Math.round(maxHeight * 1.12)}px`,
-          width: 'auto',
-          height: 'auto',
-          objectFit: 'contain',
-          display: 'block',
-          userSelect: 'none',
-          opacity: playedGesture && chapter.frameB ? 0 : 1,
-          transition: playedGesture && chapter.frameB ? 'opacity 50ms linear 120ms' : 'none',
-          willChange: 'opacity',
+          position: 'relative',
+          display: 'inline-flex',
+          alignItems: 'flex-end',
+          justifyContent: 'center',
         }}
-      />
-      {/* Frame B (plays ONCE smoothly over the pixel-locked baseline with zero opacity dip!) */}
-      {chapter.frameB && (
+      >
+        {/* Frame A (base cel) — hidden atomically on the exact same paint frame as Frame B appears */}
         <img
-          src={chapter.frameB}
-          alt={`${chapter.city} 手绘微动作`}
+          src={chapter.frameA}
+          alt={`${chapter.city} 手绘立绘`}
           draggable={false}
           loading="eager"
           decoding="sync"
           style={{
-            position: 'absolute',
-            bottom: 0,
-            left: '50%',
-            transform: 'translateX(-50%)',
             maxHeight: `${maxHeight}px`,
             maxWidth: `${Math.round(maxHeight * 1.12)}px`,
             width: 'auto',
@@ -116,15 +103,35 @@ export const OneShotLivingPortrait: React.FC<{
             objectFit: 'contain',
             display: 'block',
             userSelect: 'none',
-            pointerEvents: 'none',
-            opacity: playedGesture ? 1 : 0,
-            transition: playedGesture ? 'opacity 120ms ease-out' : 'none',
-            willChange: 'opacity',
+            opacity: showFrameB ? 0 : 1,
+            transition: 'none',
           }}
         />
-      )}
-      {/* Localized 2D hand-drawn action props (zZ, finger-heart, camera flash, diamond gleam, etc.) */}
-      <MicroMotionOverlay primaryPhotoId={chapter.primaryPhoto.id} active={playedGesture} />
+        {/* Frame B (gesture cel) — atomic 1-frame cel swap with ZERO double-exposure overlap */}
+        {chapter.frameB && (
+          <img
+            src={chapter.frameB}
+            alt={`${chapter.city} 手绘微动作`}
+            draggable={false}
+            loading="eager"
+            decoding="sync"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'contain',
+              display: 'block',
+              userSelect: 'none',
+              pointerEvents: 'none',
+              opacity: showFrameB ? 1 : 0,
+              transition: 'none',
+            }}
+          />
+        )}
+        {/* Localized 2D hand-drawn action props (zZ, finger-heart, camera flash, diamond gleam, etc.) */}
+        <MicroMotionOverlay primaryPhotoId={chapter.primaryPhoto.id} active={playedGesture} />
+      </div>
     </div>
   );
 };
