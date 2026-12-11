@@ -223,3 +223,51 @@ export async function deleteFiles(ids: string[]): Promise<void> {
 }
 
 export const fileURL = (id: string, size: 'thumb' | 'large') => `${API}/files/${id}/${size}`;
+
+// The App's Mate, on this site's origin: one conversation per member.
+
+// ARTIFACT_UNAUTHORIZED: signed out, or the hour's token ended.
+export const UNAUTHORIZED = 125000002;
+// ARTIFACT_APP_NO_MATE: the owner has not bound a Mate to the atlas.
+export const NO_MATE = 125000124;
+// ARTIFACT_APP_MATE_NOT_AGREED: the member has not agreed to the Mate bound now.
+export const MATE_NOT_AGREED = 125000125;
+// MATEBRIDGE_MATE_OFFLINE: the owner's machine cannot take work now.
+export const MATE_OFFLINE = 115000109;
+// MATEBRIDGE_TASK_OFFLINE_EXPIRED: the owner's machine did not come online within a day.
+export const MATE_OFFLINE_EXPIRED = 115000137;
+
+/** One entry of the conversation's session log; `payload` is JSON text. */
+export type MateLogEntry = {
+  id: string;
+  run_id: string;
+  root_run_id: string;
+  seq: number;
+  tool_call_id: string;
+  type: string;
+  payload: string;
+  created_at: number;
+};
+
+export async function openMateSession(): Promise<{ id: string }> {
+  return request<{ id: string }>('/mate/session', { method: 'POST' });
+}
+
+/** The conversation's log after `after`, one page at a time. */
+export async function readMateLog(after: number): Promise<MateLogEntry[]> {
+  const query = new URLSearchParams({ after: String(after), stream: 'false' });
+  const body = await request<{ entries: MateLogEntry[] | null }>(`/mate/session/log?${query}`);
+  return body.entries ?? [];
+}
+
+export async function sendMateMessage(content: string): Promise<{ run: { id: string } }> {
+  return request<{ run: { id: string } }>('/mate/session/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ content }),
+  });
+}
+
+export async function cancelMateRun(runID: string): Promise<void> {
+  await request(`/mate/runs/${encodeURIComponent(runID)}/cancel`, { method: 'POST' });
+}

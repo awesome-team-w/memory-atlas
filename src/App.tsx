@@ -18,6 +18,7 @@ import { PolaroidModal } from './components/PolaroidModal';
 import { PassportModal } from './components/PassportModal';
 import { WishWallModal } from './components/WishWallModal';
 import { loadSharedPhotos } from './sharedPhotos';
+import { MateButton, MateDrawer } from './components/MateDrawer';
 import { SkillModal } from './components/SkillModal';
 import {
   PromoCursorState,
@@ -43,6 +44,14 @@ function mergePhotos(current: PhotoRecord[], added: PhotoRecord[]): PhotoRecord[
   return fresh.length ? [...current, ...fresh] : current;
 }
 
+// Shared photos read again replace their earlier records: the Mate may have
+// put one in a chapter since.
+function withShared(current: PhotoRecord[], shared: PhotoRecord[]): PhotoRecord[] {
+  const byId = new Map(shared.map((p) => [p.id, p]));
+  const replaced = current.map((p) => byId.get(p.id) ?? p);
+  return mergePhotos(replaced, shared);
+}
+
 export function App() {
   const [photos, setPhotos] = useState<PhotoRecord[]>(INITIAL_PHOTOS);
   const chapters = useMemo(() => clusterPhotosIntoChapters(photos), [photos]);
@@ -64,6 +73,7 @@ export function App() {
   const [passportOpen, setPassportOpen] = useState(false);
   const [wishWallOpen, setWishWallOpen] = useState(false);
   const [skillModalOpen, setSkillModalOpen] = useState(false);
+  const [mateOpen, setMateOpen] = useState(false);
   const [skillCopied, setSkillCopied] = useState(false);
 
   const [promoHeadline, setPromoHeadline] = useState<PromoHeadline>({
@@ -232,12 +242,17 @@ export function App() {
     setIsAutoPlaying(false);
   }, []);
 
+  const reloadSharedPhotos = useCallback(async () => {
+    const shared = await loadSharedPhotos();
+    if (shared.length) setPhotos((prev) => withShared(prev, shared));
+  }, []);
+
   // Photos members added through Symora join the bundled ones for everyone.
   useEffect(() => {
     let active = true;
     loadSharedPhotos()
       .then((shared) => {
-        if (active && shared.length) setPhotos((prev) => mergePhotos(prev, shared));
+        if (active && shared.length) setPhotos((prev) => withShared(prev, shared));
       })
       .catch(() => {
         // Served without Symora (vite dev, a static preview): the bundled photos stand alone.
@@ -348,6 +363,10 @@ export function App() {
           onOpenWishWall={() => {
             setIsAutoPlaying(false);
             setWishWallOpen(true);
+          }}
+          onOpenMate={() => {
+            setIsAutoPlaying(false);
+            setMateOpen(true);
           }}
           onCopySkill={handleCopySkill}
           onOpenSkillModal={() => {
@@ -712,6 +731,15 @@ export function App() {
                     >
                       <Sparkles size={15} strokeWidth={2.5} color="#DF2C1C" />
                     </button>
+
+                    <MateButton
+                      lang={lang}
+                      size={36}
+                      onOpen={() => {
+                        setIsAutoPlaying(false);
+                        setMateOpen(true);
+                      }}
+                    />
                   </div>
                 </div>
 
@@ -770,6 +798,16 @@ export function App() {
       />
 
       <SkillModal open={skillModalOpen} lang={lang} onClose={() => setSkillModalOpen(false)} />
+
+      <MateDrawer
+        open={mateOpen}
+        lang={lang}
+        chapters={chapters}
+        onClose={() => setMateOpen(false)}
+        onAddPhotos={handleAddPhotos}
+        onPhotosChanged={reloadSharedPhotos}
+        onShowChapter={(idx) => goToChapter(idx, true)}
+      />
     </>
   );
 
