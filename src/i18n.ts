@@ -232,10 +232,10 @@ export function localizeChapter(chapter: MergedChapter, lang: Lang) {
       durationDeltaLabel: chapter.durationDeltaLabel,
     };
   }
-  const override = CHAPTER_EN_BY_PRIMARY_ID[chapter.primaryPhoto.id];
+  const override = CHAPTER_EN_BY_PRIMARY_ID[chapter.primaryPhoto.id] ?? chapter.primaryPhoto.chapterEn;
   return {
-    city: localizeCity(chapter.city, 'en'),
-    country: localizeCountry(chapter.country, 'en'),
+    city: chapter.primaryPhoto.chapterEn?.city ?? localizeCity(chapter.city, 'en'),
+    country: chapter.primaryPhoto.chapterEn?.country ?? localizeCountry(chapter.country, 'en'),
     season: localizeSeason(chapter.atmosphere.seasonLabel, 'en'),
     landmark: override?.landmark ?? chapter.landmark,
     speechTitle: override?.speechTitle ?? chapter.speechTitle,
