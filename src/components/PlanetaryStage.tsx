@@ -4,6 +4,7 @@ import { MergedChapter } from '../data/chapters';
 import { Globe3D, GlobePin } from './Globe3D';
 import { LandmarkBackdrop } from './LandmarkBackdrop';
 import { HandDrawnCloud, SkyWeatherLayer, getHorizonCloudFill } from './SkyWeatherLayer';
+import { MicroMotionOverlay } from './MicroMotionOverlay';
 import { Lang, localizeCity } from '../i18n';
 
 interface PlanetaryStageProps {
@@ -33,10 +34,15 @@ export const OneShotLivingPortrait: React.FC<{
 
   useEffect(() => {
     setPlayedGesture(false);
-    if (!chapter.frameB) return;
+    const customInterval =
+      typeof window !== 'undefined'
+        ? Number(new URLSearchParams(window.location.search).get('interval'))
+        : NaN;
+    // Fire cleanly AFTER the 820ms couple entrance finishes so the living micro-gesture is unmistakable!
+    const delayMs = Number.isFinite(customInterval) && customInterval < 2800 ? 780 : 1120;
     const timer = window.setTimeout(() => {
       setPlayedGesture(true);
-    }, 1050);
+    }, delayMs);
     return () => window.clearTimeout(timer);
   }, [chapter.id, chapter.frameB]);
 
@@ -65,7 +71,7 @@ export const OneShotLivingPortrait: React.FC<{
           display: 'block',
           userSelect: 'none',
           opacity: playedGesture && chapter.frameB ? 0 : 1,
-          transition: 'opacity 180ms ease-out',
+          transition: 'opacity 220ms ease-out',
         }}
       />
       {/* Frame B (plays ONCE smoothly over the pixel-locked baseline!) */}
@@ -88,10 +94,12 @@ export const OneShotLivingPortrait: React.FC<{
             userSelect: 'none',
             pointerEvents: 'none',
             opacity: playedGesture ? 1 : 0,
-            transition: 'opacity 180ms ease-out',
+            transition: 'opacity 220ms ease-out',
           }}
         />
       )}
+      {/* Localized 2D hand-drawn action props (zZ, finger-heart, camera flash, diamond gleam, etc.) */}
+      <MicroMotionOverlay primaryPhotoId={chapter.primaryPhoto.id} active={playedGesture} />
     </div>
   );
 };

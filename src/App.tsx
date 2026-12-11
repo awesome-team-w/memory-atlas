@@ -18,8 +18,20 @@ import { PolaroidModal } from './components/PolaroidModal';
 import { PassportModal } from './components/PassportModal';
 import { WishWallModal } from './components/WishWallModal';
 import { SkillModal } from './components/SkillModal';
+import {
+  PromoCursorState,
+  PromoHeadline,
+  PromoStageWrapper,
+} from './components/PromoStageOverlay';
 
-const AUTO_PLAY_INTERVAL_MS = 4600;
+const URL_PARAMS =
+  typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+const IS_RECORD_MODE = URL_PARAMS?.get('record') === '1';
+const IS_PROMO_MODE = URL_PARAMS?.get('promo') === '1';
+const AUTO_PLAY_INTERVAL_MS = (() => {
+  const custom = Number(URL_PARAMS?.get('interval'));
+  return Number.isFinite(custom) && custom >= 1200 && custom <= 15000 ? custom : 4600;
+})();
 
 export function App() {
   const [photos, setPhotos] = useState<PhotoRecord[]>(INITIAL_PHOTOS);
@@ -37,12 +49,26 @@ export function App() {
   const [transitionKey, setTransitionKey] = useState(0);
   const [visitedIndices, setVisitedIndices] = useState<Set<number>>(() => new Set([0]));
 
-  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+  const [isAutoPlaying, setIsAutoPlaying] = useState(!IS_PROMO_MODE);
   const [polaroidOpen, setPolaroidOpen] = useState(false);
   const [passportOpen, setPassportOpen] = useState(false);
   const [wishWallOpen, setWishWallOpen] = useState(false);
   const [skillModalOpen, setSkillModalOpen] = useState(false);
   const [skillCopied, setSkillCopied] = useState(false);
+
+  const [promoHeadline, setPromoHeadline] = useState<PromoHeadline>({
+    tag: 'AI ILLUSTRATED ATLAS · 2023–2026',
+    zh: '把 4 年手机照片，一键变成 3D 手绘环球绘本',
+    en: 'Turn 4 years of Apple photos into an interactive 3D hand-drawn globe',
+    accent: '#DF2C1C',
+  });
+  const [promoCursor, setPromoCursor] = useState<PromoCursorState>({
+    x: 288,
+    y: 640,
+    pressed: false,
+    visible: false,
+  });
+  const [promoEndingCard, setPromoEndingCard] = useState(false);
   const [lang, setLang] = useState<Lang>(() => {
     try {
       return localStorage.getItem('couple-atlas-lang') === 'en' ? 'en' : 'zh';
@@ -83,7 +109,7 @@ export function App() {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  const showDesktopStudio = isWideDesktop && !forceMobilePreview;
+  const showDesktopStudio = !IS_PROMO_MODE && isWideDesktop && !forceMobilePreview;
 
   const safeIndex = Math.min(activeIndex, Math.max(0, chapters.length - 1));
   const currentChapter = chapters[safeIndex];
@@ -194,8 +220,24 @@ export function App() {
     setIsAutoPlaying(false);
   }, []);
 
-  return (
-    <div className="graph-paper-stage">
+  // Choreographed demo director hook (strictly active only when ?promo=1)
+  useEffect(() => {
+    if (!IS_PROMO_MODE) return;
+    (window as unknown as Record<string, unknown>).__promoApi = {
+      goTo: (idx: number) => goToChapter(idx, true),
+      setHeadline: (h: PromoHeadline) => setPromoHeadline(h),
+      setCursor: (c: PromoCursorState) => setPromoCursor(c),
+      setLang: (next: Lang) => setLang(next),
+      setPassportOpen: (v: boolean) => setPassportOpen(v),
+      setWishWallOpen: (v: boolean) => setWishWallOpen(v),
+      triggerCopyToast: (v: boolean) => setSkillCopied(v),
+      setEndingCard: (v: boolean) => setPromoEndingCard(v),
+      getChapterCount: () => chapters.length,
+    };
+  }, [goToChapter, chapters.length]);
+
+  const rootContent = (
+    <>
       {/* One-click Copy Skill celebration toast */}
       <AnimatePresence>
         {skillCopied && (
@@ -206,7 +248,7 @@ export function App() {
             transition={{ duration: 0.2 }}
             style={{
               position: 'fixed',
-              top: '18px',
+              top: IS_PROMO_MODE ? '132px' : '18px',
               left: '50%',
               transform: 'translateX(-50%)',
               zIndex: 95,
@@ -360,94 +402,103 @@ export function App() {
           </div>
 
           {/* Centered Rounded iPhone Dynamic Island Viewport (100% preserved Mobile UX!) */}
-          <div className="iphone-frame">
+          <div
+            className="iphone-frame"
+            style={IS_PROMO_MODE ? { width: '393px', height: '832px' } : undefined}
+          >
             <div className="iphone-screen">
-              {/* iOS Status Bar + Dynamic Island */}
-              <div
-                style={{
-                  height: '44px',
-                  padding: '0 22px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  position: 'relative',
-                  zIndex: 30,
-                  flexShrink: 0,
-                }}
-              >
-                <span className="mono-num" style={{ fontSize: '12px', fontWeight: 800 }}>
-                  9:41
-                </span>
-
+              {/* iOS Status Bar + Dynamic Island (replaced by clean top breathing room in ?record=1 export) */}
+              {IS_RECORD_MODE ? (
+                <div style={{ height: '24px', flexShrink: 0 }} />
+              ) : (
                 <div
-                  className="iphone-dynamic-island"
                   style={{
-                    position: 'absolute',
-                    left: '50%',
-                    top: '10px',
-                    transform: 'translateX(-50%)',
-                    width: '104px',
-                    height: '28px',
-                    borderRadius: '999px',
-                    background: '#111111',
+                    height: '44px',
+                    padding: '0 22px',
                     display: 'flex',
                     alignItems: 'center',
-                    justifyContent: 'flex-end',
-                    paddingRight: '9px',
+                    justifyContent: 'space-between',
+                    position: 'relative',
+                    zIndex: 30,
+                    flexShrink: 0,
                   }}
                 >
-                  <span
-                    style={{
-                      width: '9px',
-                      height: '9px',
-                      borderRadius: '50%',
-                      background: '#1E293B',
-                      boxShadow: 'inset 0 0 2px #60A5FA',
-                    }}
-                  />
-                </div>
+                  <span className="mono-num" style={{ fontSize: '12px', fontWeight: 800 }}>
+                    9:41
+                  </span>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                  <span style={{ fontSize: '10px', fontWeight: 800 }}>5G</span>
                   <div
+                    className="iphone-dynamic-island"
                     style={{
-                      width: '21px',
-                      height: '10px',
-                      borderRadius: '3px',
-                      border: '1.6px solid #111111',
-                      padding: '1px',
+                      position: 'absolute',
+                      left: '50%',
+                      top: '10px',
+                      transform: 'translateX(-50%)',
+                      width: '104px',
+                      height: '28px',
+                      borderRadius: '999px',
+                      background: '#111111',
                       display: 'flex',
                       alignItems: 'center',
+                      justifyContent: 'flex-end',
+                      paddingRight: '9px',
                     }}
                   >
-                    <div style={{ width: '84%', height: '100%', borderRadius: '1px', background: '#111111' }} />
+                    <span
+                      style={{
+                        width: '9px',
+                        height: '9px',
+                        borderRadius: '50%',
+                        background: '#1E293B',
+                        boxShadow: 'inset 0 0 2px #60A5FA',
+                      }}
+                    />
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                    <span style={{ fontSize: '10px', fontWeight: 800 }}>5G</span>
+                    <div
+                      style={{
+                        width: '21px',
+                        height: '10px',
+                        borderRadius: '3px',
+                        border: '1.6px solid #111111',
+                        padding: '1px',
+                        display: 'flex',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <div style={{ width: '84%', height: '100%', borderRadius: '1px', background: '#111111' }} />
+                    </div>
                   </div>
                 </div>
-              </div>
+              )}
 
               {/* Subtle frameless top-right language switcher for mobile one-tap switching */}
-              <button
-                type="button"
-                onClick={toggleLang}
-                aria-label="Switch Language 中/EN"
-                style={{
-                  position: 'absolute',
-                  top: '48px',
-                  right: '14px',
-                  zIndex: 32,
-                  background: 'rgba(255,255,255,0.85)',
-                  border: '1.4px solid rgba(17,17,17,0.2)',
-                  borderRadius: '999px',
-                  padding: '2px 7px',
-                  fontSize: '10px',
-                  fontWeight: 800,
-                  color: '#5A606B',
-                  cursor: 'pointer',
-                  lineHeight: 1.3,
-                }}
-              >
-                {lang === 'zh' ? 'EN' : '中'}
-              </button>
+              {!IS_RECORD_MODE && (
+                <button
+                  type="button"
+                  onClick={toggleLang}
+                  aria-label="Switch Language 中/EN"
+                  style={{
+                    position: 'absolute',
+                    top: '48px',
+                    right: '14px',
+                    zIndex: 32,
+                    background: 'rgba(255,255,255,0.85)',
+                    border: '1.4px solid rgba(17,17,17,0.2)',
+                    borderRadius: '999px',
+                    padding: '2px 7px',
+                    fontSize: '10px',
+                    fontWeight: 800,
+                    color: '#5A606B',
+                    cursor: 'pointer',
+                    lineHeight: 1.3,
+                  }}
+                >
+                  {lang === 'zh' ? 'EN' : '中'}
+                </button>
+              )}
 
               {/* Clean Top Centered Speech Bubble right below Dynamic Island */}
               <div style={{ marginTop: '4px', flexShrink: 0 }}>
@@ -689,8 +740,22 @@ export function App() {
       />
 
       <SkillModal open={skillModalOpen} lang={lang} onClose={() => setSkillModalOpen(false)} />
-    </div>
+    </>
   );
+
+  if (IS_PROMO_MODE) {
+    return (
+      <PromoStageWrapper
+        headline={promoHeadline}
+        cursor={promoCursor}
+        showEndingCard={promoEndingCard}
+      >
+        {rootContent}
+      </PromoStageWrapper>
+    );
+  }
+
+  return <div className="graph-paper-stage">{rootContent}</div>;
 }
 
 export default App;

@@ -223,6 +223,7 @@ export const INITIAL_PHOTOS: PhotoRecord[] = [
     chapterTitle: '在长安金辉钟楼下换上唐风汉服，执一柄团扇入画！',
     chapterNote: '西安三日漫游，钟楼灯火与大唐汉服一样难忘。',
     frameA: '/cutouts_v2/n02_xian_hanfu_a.png',
+    frameB: '/cutouts_v2/n02_xian_hanfu_b.png',
     landmarkTheme: 'xian-belltower',
     specialAtmosphere: 'sunset',
   },
@@ -328,6 +329,7 @@ export const INITIAL_PHOTOS: PhotoRecord[] = [
     chapterTitle: '一路向西驶进 318 雪山，在五彩经幡下浪漫公主抱！',
     chapterNote: '翻越折多山与雪原垭口，川西的风吹得心动不已。',
     frameA: '/cutouts_v2/n03_chuanxi_hug_a.png',
+    frameB: '/cutouts_v2/n03_chuanxi_hug_b.png',
     landmarkTheme: 'chuanxi-snow',
   },
   {
@@ -599,6 +601,7 @@ export const INITIAL_PHOTOS: PhotoRecord[] = [
     chapterTitle: 'Kyoto 穿粉色和服逛清水寺，走过朱红千本鸟居与灯笼夜！',
     chapterNote: '京都三日慢游，把八坂神社、清水寺与伏见稻荷全收藏。',
     frameA: '/cutouts_v2/n07_kyoto_a.png',
+    frameB: '/cutouts_v2/n07_kyoto_b.png',
     landmarkTheme: 'kyoto-torii',
   },
   {
@@ -1217,6 +1220,7 @@ export const INITIAL_PHOTOS: PhotoRecord[] = [
     chapterTitle: '我们结婚啦！朝阳民政局领证成功，余生请多指教 ♥',
     chapterNote: '白头纱举捧花公主抱 + 红底旗袍结婚照，正式成为合法夫妻！',
     frameA: '/cutouts_v2/n18_married_a.png',
+    frameB: '/cutouts_v2/n18_married_b.png',
     landmarkTheme: 'wedding-red',
   },
   {
