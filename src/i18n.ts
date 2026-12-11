@@ -297,6 +297,16 @@ export const UI_TEXT = {
     authorBoth: '一起',
     authorMe: '我',
     authorWife: '老婆',
+    // Symora sign-in and shared data
+    signInToWish: '登录后许愿',
+    signInToAddPhotos: '登录后添加照片',
+    signOut: '退出登录',
+    signedInAs: (name: string) => `已登录：${name}`,
+    membersOnly: '只有这本纪念册的成员可以添加内容。',
+    wishLoadFailed: '愿望没能加载出来，请稍后再试。',
+    saveFailed: '没能保存，请再试一次。',
+    uploadingPhotos: '正在上传照片…',
+    uploadFailed: '照片没能上传，请再试一次。',
     // Skill modal
     skillBadge: 'REPLICABLE AGENT SKILL · 零个人隐私',
     skillModalTitle: 'Copy Skill · 用你的照片做同款纪念册',
@@ -358,6 +368,16 @@ export const UI_TEXT = {
     authorBoth: 'Both',
     authorMe: 'Me',
     authorWife: 'Wife',
+    // Symora sign-in and shared data
+    signInToWish: 'Sign in to add a wish',
+    signInToAddPhotos: 'Sign in to add photos',
+    signOut: 'Sign out',
+    signedInAs: (name: string) => `Signed in as ${name}`,
+    membersOnly: 'Only members of this atlas can add to it.',
+    wishLoadFailed: "Couldn't load the wishes. Try again later.",
+    saveFailed: "Couldn't save. Try again.",
+    uploadingPhotos: 'Uploading photos…',
+    uploadFailed: "Couldn't upload the photos. Try again.",
     // Skill modal
     skillBadge: 'REPLICABLE AGENT SKILL · ZERO PERSONAL DATA',
     skillModalTitle: 'Copy Skill · Recreate with Your Own Photos',

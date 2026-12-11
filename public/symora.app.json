@@ -1,0 +1,38 @@
+{
+  "collections": [
+    {
+      "key": "wishes",
+      "name": { "zh": "旅行愿望", "en": "Travel wishes" },
+      "read": "public",
+      "write": "members",
+      "fields": [
+        { "key": "destination", "type": "string", "required": true },
+        { "key": "note", "type": "text" },
+        { "key": "author", "type": "enum", "values": ["一起", "我", "老婆"], "required": true },
+        { "key": "created", "type": "string" },
+        { "key": "done", "type": "boolean" }
+      ]
+    },
+    {
+      "key": "photos",
+      "name": { "zh": "新收录的照片", "en": "Added photos" },
+      "read": "public",
+      "write": "members",
+      "fields": [
+        { "key": "file_id", "type": "string", "required": true },
+        { "key": "file_name", "type": "string" },
+        { "key": "utc_iso", "type": "string" },
+        { "key": "local_date", "type": "string" },
+        { "key": "short_date", "type": "string" },
+        { "key": "local_time", "type": "string" },
+        { "key": "year", "type": "integer" },
+        { "key": "month", "type": "integer" },
+        { "key": "day", "type": "integer" },
+        { "key": "hour", "type": "integer" },
+        { "key": "lat", "type": "number" },
+        { "key": "lon", "type": "number" },
+        { "key": "estimated", "type": "boolean" }
+      ]
+    }
+  ]
+}

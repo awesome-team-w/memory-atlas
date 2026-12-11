@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Copy, Globe2, ImagePlus, MapPin, Navigation, Sparkles, X } from 'lucide-react';
 import {
@@ -6,7 +6,8 @@ import {
   PassportStampSummary,
   PhotoRecord,
 } from '../data/chapters';
-import { parsePhotoFileInBrowser } from '../utils/exifBrowser';
+import { addSharedPhotos } from '../sharedPhotos';
+import { MEMBERS_ONLY, signedIn, signIn, SymoraError } from '../symora';
 import { Lang, UI_TEXT, localizeCity, localizeCountry } from '../i18n';
 
 interface PassportModalProps {
@@ -54,43 +55,33 @@ export const PassportModal: React.FC<PassportModalProps> = ({
   const currentCity = chapters[activeIndex]?.city ?? '';
   const tilts = [-2.6, 2.2, -1.8, 2.5, -2.2, 1.8, -1.5, 2.4];
 
+  const [uploading, setUploading] = useState(false);
+  const [uploadFailure, setUploadFailure] = useState('');
+
+  // A member's photos are stored by Symora and appear for every visitor; the
+  // atlas places them by the date and rough location in each photo.
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
-    if (files.length === 0) return;
-
-    const added: PhotoRecord[] = [];
-    for (const file of files) {
-      const parsed = await parsePhotoFileInBrowser(file);
-      // If photo has no GPS EXIF, place near Beijing / Shanghai fallback so it still lands on globe
-      const lat = parsed.lat ?? 31.23 + (Math.random() - 0.5) * 4;
-      const lon = parsed.lon ?? 121.47 + (Math.random() - 0.5) * 4;
-      added.push({
-        id: `user-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        fileName: parsed.fileName,
-        photoUrl: parsed.photoUrl,
-        utcIso: parsed.utcIso,
-        localDate: parsed.localDate,
-        shortDate: parsed.shortDate,
-        localTime: parsed.localTime,
-        timezoneOffset: 'LOCAL',
-        year: parsed.year,
-        month: parsed.month,
-        day: parsed.day,
-        hour: parsed.hour,
-        lat,
-        lon,
-        isEstimatedGps: parsed.lat === null,
-        camera: parsed.camera,
-        country: parsed.lon !== null && parsed.lon < -30 ? '海外' : '新足迹',
-        city: `${parsed.year}新记忆`,
-        landmark: parsed.fileName.replace(/\.[^.]+$/, ''),
-        cityCode: 'NEW',
-        caption: `${parsed.localDate} 新收录的甜蜜瞬间！`,
-        isUserAdded: true,
-      });
-    }
-    onAddPhotos(added);
     e.target.value = '';
+    if (files.length === 0) return;
+    setUploading(true);
+    setUploadFailure('');
+    try {
+      const added = await addSharedPhotos(files);
+      if (added.length) onAddPhotos(added);
+    } catch (cause) {
+      setUploadFailure(cause instanceof SymoraError && cause.code === MEMBERS_ONLY ? t.membersOnly : t.uploadFailed);
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const choosePhotos = () => {
+    if (!signedIn()) {
+      void signIn();
+      return;
+    }
+    fileInputRef.current?.click();
   };
 
   return (
@@ -283,24 +274,33 @@ export const PassportModal: React.FC<PassportModalProps> = ({
                 backgroundSize: '14px 14px',
               }}
             >
+              {uploadFailure && (
+                <div
+                  role="alert"
+                  style={{ fontSize: '11px', fontWeight: 700, color: '#DF2C1C', marginBottom: '8px' }}
+                >
+                  {uploadFailure}
+                </div>
+              )}
               {/* Action bar: Add new photos (past/future years) + Wish Jar */}
               <div style={{ display: 'flex', gap: '8px', marginBottom: '13px' }}>
                 <input
                   ref={fileInputRef}
                   type="file"
-                  accept="image/jpeg,image/png,image/webp"
+                  accept="image/jpeg,image/png"
                   multiple
                   onChange={handleFileChange}
                   style={{ display: 'none' }}
                 />
                 <button
                   type="button"
-                  onClick={() => fileInputRef.current?.click()}
+                  onClick={choosePhotos}
+                  disabled={uploading}
                   className="pill-white"
-                  style={{ flex: 1, padding: '7px 10px', fontSize: '11px' }}
+                  style={{ flex: 1, padding: '7px 10px', fontSize: '11px', opacity: uploading ? 0.6 : 1 }}
                 >
                   <ImagePlus size={13} strokeWidth={2.5} color="#0D5ED8" />
-                  {t.importPhotos}
+                  {uploading ? t.uploadingPhotos : signedIn() ? t.importPhotos : t.signInToAddPhotos}
                 </button>
                 <button
                   type="button"

@@ -17,6 +17,7 @@ import { DesktopStudioLayout } from './components/DesktopStudioLayout';
 import { PolaroidModal } from './components/PolaroidModal';
 import { PassportModal } from './components/PassportModal';
 import { WishWallModal } from './components/WishWallModal';
+import { loadSharedPhotos } from './sharedPhotos';
 import { SkillModal } from './components/SkillModal';
 import {
   PromoCursorState,
@@ -34,6 +35,13 @@ const AUTO_PLAY_INTERVAL_MS = (() => {
   const custom = Number(URL_PARAMS?.get('interval'));
   return Number.isFinite(custom) && custom >= 1200 && custom <= 15000 ? custom : 4600;
 })();
+
+/** Adds photos not already in the atlas, so a reload or a repeat never doubles one. */
+function mergePhotos(current: PhotoRecord[], added: PhotoRecord[]): PhotoRecord[] {
+  const known = new Set(current.map((p) => p.id));
+  const fresh = added.filter((p) => !known.has(p.id));
+  return fresh.length ? [...current, ...fresh] : current;
+}
 
 export function App() {
   const [photos, setPhotos] = useState<PhotoRecord[]>(INITIAL_PHOTOS);
@@ -220,8 +228,23 @@ export function App() {
   }, []);
 
   const handleAddPhotos = useCallback((newPhotos: PhotoRecord[]) => {
-    setPhotos((prev) => [...prev, ...newPhotos]);
+    setPhotos((prev) => mergePhotos(prev, newPhotos));
     setIsAutoPlaying(false);
+  }, []);
+
+  // Photos members added through Symora join the bundled ones for everyone.
+  useEffect(() => {
+    let active = true;
+    loadSharedPhotos()
+      .then((shared) => {
+        if (active && shared.length) setPhotos((prev) => mergePhotos(prev, shared));
+      })
+      .catch(() => {
+        // Served without Symora (vite dev, a static preview): the bundled photos stand alone.
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Choreographed demo director hook (strictly active only when ?promo=1)

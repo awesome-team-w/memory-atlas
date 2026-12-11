@@ -1,0 +1,58 @@
+name: Release Illustrated Memory Atlas to Symora
+
+# Symora hosts the atlas at https://album.halfleaf.app. Every push to main builds
+# the public illustrated-only bundle (original photos never leave the owner's
+# machine) and uploads it as a new live release; rolling back is publishing an
+# earlier release in Symora.
+#
+# Needs, in the repository settings:
+#   secret   SYMORA_APP_TOKEN  the App's release credential (syr_…)
+#   variable SYMORA_API        Symora's API root, e.g. https://symora.halfleaf.dev/api
+#   variable SYMORA_APP_ID     the App's Artifact id
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: symora-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build public illustrated-only bundle
+        env:
+          VITE_PUBLIC_ILLUSTRATED_ONLY: 'true'
+        run: npm run build
+
+      - name: Upload the build as a live Symora release
+        env:
+          SYMORA_APP_TOKEN: ${{ secrets.SYMORA_APP_TOKEN }}
+          SYMORA_API: ${{ vars.SYMORA_API }}
+          SYMORA_APP_ID: ${{ vars.SYMORA_APP_ID }}
+        run: |
+          tar -czf site.tgz -C dist .
+          sum=$(sha256sum site.tgz | cut -d' ' -f1)
+          curl --fail-with-body -sS -X POST \
+            -H "Authorization: Bearer $SYMORA_APP_TOKEN" \
+            -H "Content-Type: application/gzip" \
+            --data-binary @site.tgz \
+            "$SYMORA_API/artifacts/$SYMORA_APP_ID/releases?live=true&sha256=$sum&note=$GITHUB_SHA"
